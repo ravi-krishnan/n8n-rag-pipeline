@@ -1,0 +1,13 @@
+langchain
+langchain-core
+langchain-text-splitters
+langgraph
+langchain-ollama
+langchain-qdrant
+qdrant-client
+fastapi
+uvicorn
+pydantic
+python-dotenv
+pytest
+httpx
