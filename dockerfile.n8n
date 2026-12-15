@@ -1,0 +1,32 @@
+# FROM docker.n8n.io/n8nio/n8n:latest
+# USER root
+# RUN npm install -g pdf-lib
+# ENV NODE_PATH=/usr/local/lib/node_modules
+# RUN apk add --no-cache python3 py3-pip && \
+#     python3 -m venv /opt/venv && \
+#     /opt/venv/bin/pip install --no-cache-dir pypdf
+# ENV PATH="/opt/venv/bin:$PATH"
+# USER node
+
+# The above wont work as n8n:latest strips down apt/apk package managers.
+# So we will have to copy apk from previous alpine3.22 image.
+
+
+
+
+FROM alpine:3.22 AS apk-source
+
+FROM docker.n8n.io/n8nio/n8n:latest
+USER root
+
+COPY --from=apk-source /sbin/apk /sbin/apk
+COPY --from=apk-source /usr/lib/libapk.so* /usr/lib/
+COPY --from=apk-source /etc/apk /etc/apk
+COPY --from=apk-source /lib/apk /lib/apk
+
+RUN apk add --no-cache python3 py3-pip && \
+    python3 -m venv /opt/venv && \
+    /opt/venv/bin/pip install --no-cache-dir pypdf
+
+ENV PATH="/opt/venv/bin:$PATH"
+USER node
